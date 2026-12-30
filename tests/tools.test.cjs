@@ -1,0 +1,20 @@
+// Simulation tests (labelled): student / price-checker / empty / invalid personas.
+const assert=require('node:assert');
+const {exactAge,parseLocal}=require('../assets/age.js');
+const {calcGPA}=require('../assets/gpa.js');
+const {charges}=require('../assets/mfs.js');
+let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
+t('age exact 21st birthday',()=>assert.deepEqual(exactAge(parseLocal('2005-06-15'),parseLocal('2026-06-15')),{y:21,m:0,d:0}));
+t('age day before birthday',()=>assert.equal(exactAge(parseLocal('2005-06-15'),parseLocal('2026-06-14')).y,20));
+t('age leap dob',()=>assert.equal(exactAge(parseLocal('2000-02-29'),parseLocal('2021-03-01')).y,21));
+t('parseLocal rejects 2026-02-30',()=>assert.equal(parseLocal('2026-02-30'),null));
+t('parseLocal no TZ shift',()=>assert.equal(parseLocal('2005-06-15').getDate(),15));
+t('gpa empty is 0 not 5',()=>assert.equal(calcGPA([],5),0));
+t('gpa compulsory F',()=>assert.equal(calcGPA([5,5,0],5),0));
+t('gpa SSC golden: 6xA+ 3xA +4th A+',()=>assert.equal(calcGPA([5,5,5,5,5,5,4,4,4],5),5));
+t('gpa clamps >5',()=>assert(calcGPA([9,9],9)<=5));
+t('charges 10k cheapest Rocket ATM 90',()=>assert.deepEqual(charges(10000)[0],['Rocket DBBL ATM/branch',9,90]));
+t('charges zero/negative/NaN empty',()=>assert(!charges(0).length&&!charges(-5000).length&&!charges(NaN).length));
+t('charges >50k hides Priyo',()=>assert(!charges(100000).some(r=>r[0].includes('Priyo'))));
+t('charges 50k keeps Priyo',()=>assert(charges(50000).some(r=>r[0].includes('Priyo'))));
+console.log(`\n${n} tests pass`);
